@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>KelasDigital — Belajar &amp; Progres Cloud</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border-hairline: #E2E8F0;
+      --ink-primary: #0F172A;
+      --ink-muted: #64748B;
+      --indigo-primary: #4F46E5;
+      --indigo-hover: #4338CA;
+      --indigo-soft: #EEF2FF;
+      --emerald-soft: #ECFDF5;
+      --emerald-ink: #047857;
+      --amber-ink: #B45309;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+
+    .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .app-shell { max-width: 960px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .app-topbar {
+      position: sticky; top: 0; z-index: 30; height: 56px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+
+    .main-content { flex: 1; padding: 16px 16px calc(84px + env(safe-area-inset-bottom, 0px)) 16px; }
+
+    .card-clean {
+      background: var(--surface); border: 1px solid var(--border-hairline);
+      border-radius: 16px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-interactive { transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1); cursor: pointer; }
+    .card-interactive:active { transform: scale(0.985); }
+
+    .btn-touch {
+      min-height: 44px; border-radius: 12px; font-weight: 600; font-size: 0.925rem;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+
+    .btn-indigo { background-color: var(--indigo-primary); border-color: var(--indigo-primary); color: #FFFFFF; }
+    .btn-indigo:hover, .btn-indigo:focus { background-color: var(--indigo-hover); border-color: var(--indigo-hover); color: #FFFFFF; }
+
+    .segmented-wrap { background: #F1F5F9; padding: 4px; border-radius: 12px; display: flex; gap: 4px; }
+    .segmented-btn {
+      flex: 1; min-height: 40px; border: none; background: transparent; border-radius: 9px;
+      font-size: 0.875rem; font-weight: 600; color: var(--ink-muted); transition: all 0.16s ease;
+    }
+    .segmented-btn.active { background: #FFFFFF; color: var(--ink-primary); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08); }
+
+    .filter-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+    .filter-btn {
+      min-height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border-hairline);
+      background: var(--surface); color: var(--ink-muted); font-size: 0.85rem; font-weight: 600;
+      white-space: nowrap; flex-shrink: 0;
+    }
+    .filter-btn.active { background: var(--indigo-primary); border-color: var(--indigo-primary); color: #FFFFFF; }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-hairline); padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .bottom-nav-inner { max-width: 960px; margin: 0 auto; height: 62px; display: grid; grid-template-columns: repeat(4, 1fr); }
+    .nav-tab-btn {
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; min-height: 44px;
+      color: var(--ink-muted); font-size: 0.7rem; font-weight: 600;
+    }
+    .nav-tab-btn i { font-size: 1.25rem; line-height: 1; }
+    .nav-tab-btn.active { color: var(--indigo-primary); }
+
+    .task-row { min-height: 52px; padding: 12px 14px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: center; gap: 12px; cursor: pointer; }
+    .task-row:last-child { border-bottom: none; }
+    .task-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .task-row.done .task-check { background: var(--indigo-primary); border-color: var(--indigo-primary); color: #FFFFFF; }
+    .task-row.done .task-title { text-decoration: line-through; color: var(--ink-muted); }
+
+    .quiz-option {
+      width: 100%; min-height: 52px; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border-hairline); background: #FFFFFF; text-align: left;
+      font-size: 0.925rem; font-weight: 500; color: var(--ink-primary); display: flex; align-items: center; gap: 12px;
+    }
+    .quiz-option.selected { border-color: var(--indigo-primary); background: var(--indigo-soft); color: var(--indigo-primary); font-weight: 600; }
+
+    .loading-overlay {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .loading-overlay.show { display: flex; }
+    .loading-card { background: #FFFFFF; border-radius: 18px; padding: 24px 28px; text-align: center; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18); max-width: 280px; width: 100%; }
+
+    .toast-float {
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%) translateY(-12px); z-index: 9990;
+      background: #0F172A; color: #FFFFFF; padding: 10px 18px; border-radius: 12px; font-size: 0.85rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); max-width: calc(100vw - 32px); text-align: center;
+    }
+    .toast-float.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .sync-status-text { font-size: 0.78rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .form-control { min-height: 46px; border-radius: 12px; border-color: var(--border-hairline); font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner-border text-primary mb-3" style="width: 2.5rem; height: 2.5rem; color: var(--indigo-primary) !important;"></div>
+      <div id="loadingText" class="fw-semibold text-dark" style="font-size: 0.95rem;">Menghubungkan ke Cloud...</div>
+      <div class="text-secondary mt-1" style="font-size: 0.78rem;">Mohon tunggu sebentar</div>
+    </div>
+  </div>
+
+  <div id="toastFloat" class="toast-float"></div>
+
+  <!-- HALAMAN AUTENTIKASI -->
+  <div id="authScreen" class="container py-4 px-3 d-none" style="max-width: 460px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-4 mb-3" style="width: 56px; height: 56px; background: var(--indigo-primary); color: #fff;">
+        <i class="bi bi-mortarboard-fill fs-3"></i>
+      </div>
+      <h1 class="h4 fw-bold mb-1">KelasDigital</h1>
+      <p class="text-secondary mb-0" style="font-size: 0.9rem;">Portal belajar mobile-first tersinkronisasi Google Sheets</p>
+    </div>
+
+    <div class="card-clean p-4">
+      <div class="segmented-wrap mb-4">
+        <button type="button" id="tabLoginBtn" class="segmented-btn active" onclick="switchAuthTab('login')">Masuk</button>
+        <button type="button" id="tabRegisterBtn" class="segmented-btn" onclick="switchAuthTab('register')">Daftar Akun</button>
+      </div>
+
+      <div id="authErrorBox" class="alert alert-danger py-2 px-3 d-none" style="font-size: 0.85rem; border-radius: 10px;"></div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label for="loginEmail" class="form-label fw-semibold small">Alamat Email</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="nama@sekolah.sch.id" required />
+        </div>
+        <div class="mb-4">
+          <label for="loginPassword" class="form-label fw-semibold small">Kata Sandi</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan kata sandi" required />
+        </div>
+        <button type="submit" class="btn btn-indigo btn-touch w-100">
+          <i class="bi bi-box-arrow-in-right"></i> Masuk ke Kelas
+        </button>
+      </form>
+
+      <form id="registerForm" class="d-none" onsubmit="handleRegister(event)">
+        <div class="mb-3">
+          <label for="regNama" class="form-label fw-semibold small">Nama Lengkap</label>
+          <input type="text" id="regNama" class="form-control" placeholder="Contoh: Raka Pratama" required />
+        </div>
+        <div class="mb-3">
+          <label for="regEmail" class="form-label fw-semibold small">Alamat Email</label>
+          <input type="email" id="regEmail" class="form-control" placeholder="raka@sekolah.sch.id" required />
+        </div>
+        <div class="mb-3">
+          <label for="regKelas" class="form-label fw-semibold small">Kelas / Jurusan</label>
+          <input type="text" id="regKelas" class="form-control" placeholder="Contoh: XI RPL 1" required />
+        </div>
+        <div class="mb-4">
+          <label for="regPassword" class="form-label fw-semibold small">Buat Kata Sandi</label>
+          <input type="password" id="regPassword" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required />
+        </div>
+        <button type="submit" class="btn btn-indigo btn-touch w-100">
+          <i class="bi bi-person-plus-fill"></i> Buat Akun &amp; Masuk
+        </button>
+      </form>
+    </div>
+
+    <div id="apiConfigWarning" class="mt-3 text-center small text-secondary d-none">
+      <i class="bi bi-info-circle me-1"></i>
+      <code>GAS_WEB_APP_URL</code> belum diisi. Mode pratinjau lokal aktif otomatis.
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="mainApp" class="app-shell d-none">
+    <header class="app-topbar">
+      <div class="d-flex align-items-center gap-2">
+        <span class="d-inline-flex align-items-center justify-content-center rounded-3" style="width: 32px; height: 32px; background: var(--indigo-soft); color: var(--indigo-primary);">
+          <i class="bi bi-mortarboard-fill"></i>
+        </span>
+        <span class="fw-bold" style="font-size: 1rem;">KelasDigital</span>
+      </div>
+      <div id="topSyncStatus" class="sync-status-text">
+        <i class="bi bi-cloud-check-fill"></i>
+        <span>Tersinkronisasi ke Cloud</span>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- TAB BERANDA -->
+      <section id="viewBeranda">
+        <div class="card-clean p-4 mb-3" style="background: linear-gradient(135deg, #4F46E5 0%, #3B82F6 100%); color: #FFFFFF; border: none;">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+            <div>
+              <div class="opacity-75 small mb-1" id="greetKelas">Kelas</div>
+              <h2 class="h4 fw-bold mb-0" id="greetNama">Halo, Pelajar</h2>
+            </div>
+            <div class="text-end">
+              <div class="fw-bold font-mono-num" style="font-size: 1.15rem;" id="dashLevelText">Level 1</div>
+              <div class="opacity-75" style="font-size: 0.78rem;" id="dashLevelTitle">Pemula</div>
+            </div>
+          </div>
+          <div class="mb-2 d-flex justify-content-between align-items-center" style="font-size: 0.82rem;">
+            <span>Progres XP</span>
+            <span class="fw-bold font-mono-num" id="dashXpLabel">0 / 100 XP</span>
+          </div>
+          <div class="progress" style="height: 10px; border-radius: 99px; background: rgba(255,255,255,0.24);">
+            <div id="dashXpBar" class="progress-bar bg-white" style="width: 0%; border-radius: 99px;"></div>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-4">
+            <div class="card-clean p-3 text-center">
+              <div class="fw-bold fs-5 font-mono-num" style="color: var(--indigo-primary);" id="statTotalXp">0</div>
+              <div class="text-secondary" style="font-size: 0.75rem;">Total XP</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card-clean p-3 text-center">
+              <div class="fw-bold fs-5 font-mono-num" id="statMateriDone">0/6</div>
+              <div class="text-secondary" style="font-size: 0.75rem;">Materi</div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="card-clean p-3 text-center">
+              <div class="fw-bold fs-5 font-mono-num" id="statBadgesCount">1</div>
+              <div class="text-secondary" style="font-size: 0.75rem;">Lencana</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <button type="button" class="card-clean card-interactive p-3 w-100 text-start border" onclick="switchTab('materi')">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-journal-bookmark-fill fs-5" style="color: var(--indigo-primary);"></i>
+                <span class="fw-bold" style="font-size: 0.9rem;">Lanjut Materi</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.78rem;">Baca modul &amp; +50 XP</div>
+            </button>
+          </div>
+          <div class="col-6">
+            <button type="button" class="card-clean card-interactive p-3 w-100 text-start border" onclick="switchTab('kuis')">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-lightning-charge-fill fs-5 text-warning"></i>
+                <span class="fw-bold" style="font-size: 0.9rem;">Mulai Kuis</span>
+              </div>
+              <div class="text-secondary" style="font-size: 0.78rem;">Uji pemahamanmu</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-clean overflow-hidden">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <div>
+              <h3 class="h6 fw-bold mb-0">Tugas &amp; Jadwal Harian</h3>
+              <div class="text-secondary" style="font-size: 0.78rem;">Ketuk tugas untuk menandai selesai</div>
+            </div>
+            <span class="fw-bold font-mono-num small text-secondary" id="taskCounter">0/4</span>
+          </div>
+          <div id="dailyTaskList"></div>
+        </div>
+      </section>
+
+      <!-- TAB MATERI -->
+      <section id="viewMateri" class="d-none">
+        <div class="mb-3">
+          <h2 class="h5 fw-bold mb-1">Materi Pembelajaran</h2>
+          <p class="text-secondary small mb-3">Pilih modul untuk membaca, menandai selesai, dan menyimpan catatan pribadi ke Cloud.</p>
+          <div class="filter-scroll" id="categoryFilterBar"></div>
+        </div>
+        <div id="materialList" class="row g-3"></div>
+      </section>
+
+      <!-- TAB KUIS -->
+      <section id="viewKuis" class="d-none">
+        <div id="quizLobby">
+          <h2 class="h5 fw-bold mb-1">Kuis Interaktif</h2>
+          <p class="text-secondary small mb-3">Setiap jawaban benar bernilai +20 XP. Skor otomatis tersimpan ke Google Sheets.</p>
+          <div id="quizTopicList" class="row g-3"></div>
+        </div>
+
+        <div id="quizActive" class="d-none">
+          <div class="card-clean p-3 mb-3 d-flex justify-content-between align-items-center">
+            <div>
+              <div class="text-secondary small" id="quizActiveTitle">Topik Kuis</div>
+              <div class="fw-bold font-mono-num" id="quizQuestionCounter">Soal 1 / 5</div>
+            </div>
+            <div class="d-flex align-items-center gap-2 px-3 py-2 rounded-3" style="background: var(--indigo-soft); color: var(--indigo-primary);">
+              <i class="bi bi-stopwatch"></i>
+              <span class="fw-bold font-mono-num" id="quizTimerDisplay">02:00</span>
+            </div>
+          </div>
+
+          <div class="card-clean p-4 mb-3">
+            <h3 class="h6 fw-bold mb-4" style="line-height: 1.5;" id="quizQuestionText">Pertanyaan</h3>
+            <div id="quizOptionsWrap" class="d-flex flex-column gap-2"></div>
+          </div>
+
+          <div class="d-flex justify-content-between gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-touch px-3" onclick="cancelQuiz()">Batal</button>
+            <button type="button" id="quizNextBtn" class="btn btn-indigo btn-touch flex-grow-1" onclick="nextQuizQuestion()" disabled>
+              Lanjut <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="quizResult" class="d-none">
+          <div class="card-clean p-4 text-center mb-3">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style="width: 68px; height: 68px; background: var(--indigo-soft); color: var(--indigo-primary);">
+              <i class="bi bi-trophy-fill fs-2"></i>
+            </div>
+            <h3 class="h5 fw-bold mb-1" id="quizResultTopic">Kuis Selesai</h3>
+            <div class="display-5 fw-bold font-mono-num my-2" style="color: var(--indigo-primary);" id="quizResultScore">100</div>
+            <p class="text-secondary small mb-3" id="quizResultDetail">5 dari 5 jawaban benar · +100 XP</p>
+            <button type="button" class="btn btn-indigo btn-touch w-100" onclick="backToQuizLobby()">
+              Kembali ke Daftar Kuis
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB PROFIL -->
+      <section id="viewProfil" class="d-none">
+        <div class="card-clean p-4 mb-3">
+          <div class="d-flex align-items-center gap-3 mb-3">
+            <div id="profileAvatar" class="d-flex align-items-center justify-content-center rounded-circle fw-bold fs-4 flex-shrink-0" style="width: 58px; height: 58px; background: var(--indigo-primary); color: #fff;">
+              A
+            </div>
+            <div class="min-w-0 flex-grow-1">
+              <h2 class="h5 fw-bold mb-0 text-truncate" id="profileNama">Nama Siswa</h2>
+              <div class="text-secondary small text-truncate" id="profileEmail">email@sekolah.sch.id</div>
+              <div class="text-secondary small mt-1">
+                <span id="profileKelas">Kelas</span> · <span class="font-mono-num" id="profileId">USR-000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-2 pt-3 border-top">
+            <div class="col-6">
+              <div class="text-secondary small">Total XP</div>
+              <div class="h5 fw-bold font-mono-num mb-0" style="color: var(--indigo-primary);" id="profileXp">0 XP</div>
+            </div>
+            <div class="col-6">
+              <div class="text-secondary small">Level Saat Ini</div>
+              <div class="h5 fw-bold mb-0" id="profileLevel">Level 1</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-clean p-3 mb-3">
+          <h3 class="h6 fw-bold mb-3">Lencana Pencapaian</h3>
+          <div id="badgesGrid" class="row g-2"></div>
+        </div>
+
+        <div class="card-clean overflow-hidden mb-3">
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+            <h3 class="h6 fw-bold mb-0">Riwayat Belajar (Cloud)</h3>
+            <button type="button" class="btn btn-sm btn-outline-primary" style="border-radius: 8px;" onclick="refreshCloudProfile()">
+              <i class="bi bi-arrow-clockwise"></i> Segarkan
+            </button>
+          </div>
+          <div id="logsHistoryList" class="p-3"></div>
+        </div>
+
+        <button type="button" class="btn btn-outline-danger btn-touch w-100" onclick="handleLogout()">
+          <i class="bi bi-box-arrow-right"></i> Keluar Akun (Logout)
+        </button>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <div class="bottom-nav-inner">
+        <button type="button" class="nav-tab-btn active" data-tab="beranda" onclick="switchTab('beranda')">
+          <i class="bi bi-house-door-fill"></i>
+          <span>Beranda</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="materi" onclick="switchTab('materi')">
+          <i class="bi bi-book-fill"></i>
+          <span>Materi</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="kuis" onclick="switchTab('kuis')">
+          <i class="bi bi-patch-check-fill"></i>
+          <span>Kuis</span>
+        </button>
+        <button type="button" class="nav-tab-btn" data-tab="profil" onclick="switchTab('profil')">
+          <i class="bi bi-person-circle"></i>
+          <span>Profil</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL DETAIL MATERI & CATATAN PRIBADI -->
+  <div class="modal fade" id="materialModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down">
+      <div class="modal-content" style="border-radius: 18px; border: 1px solid var(--border-hairline);">
+        <div class="modal-header border-bottom">
+          <div>
+            <div class="text-secondary small" id="modalMatMeta">Kategori · 5 menit</div>
+            <h5 class="modal-title fw-bold" id="modalMatTitle">Judul Materi</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <div class="modal-body">
+          <div id="modalMatBody" class="mb-4" style="line-height: 1.65; font-size: 0.95rem;"></div>
+
+          <div class="p-3 rounded-4 border bg-light mb-3">
+            <label for="materialNoteInput" class="form-label fw-bold small mb-2">
+              <i class="bi bi-pencil-square me-1"></i> Catatan Pribadi
+            </label>
+            <textarea id="materialNoteInput" class="form-control mb-2" rows="3" placeholder="Tulis poin penting atau rangkuman versimu..."></textarea>
+            <button type="button" class="btn btn-outline-primary btn-touch w-100" onclick="saveMaterialNote()">
+              <i class="bi bi-cloud-upload"></i> Simpan Catatan ke Cloud
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" id="btnCompleteMaterial" class="btn btn-indigo btn-touch w-100" onclick="completeCurrentMaterial()">
+            <i class="bi bi-check-circle-fill"></i> Tandai Selesai (+50 XP)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbym0BKHxmUJ6WMMPrOvEIASyn_CS1fHw7fSl455laULBNODPFsROWk_w2vn42K2QKpp/exec";
+
+    const STORAGE_KEYS = {
+      SESSION: 'kelasdigital_session_v1',
+      COMPLETED: 'kelasdigital_completed_v1',
+      NOTES: 'kelasdigital_notes_v1',
+      TASKS: 'kelasdigital_tasks_v1',
+      SANDBOX_USERS: 'kelasdigital_sandbox_users_v1',
+      SANDBOX_LOGS: 'kelasdigital_sandbox_logs_v1'
+    };
+
+    const MATERIALS = [
+      {
+        id: 'MAT-01',
+        title: 'Pengenalan Algoritma & Logika Pemrograman',
+        category: 'Pemrograman',
+        duration: '6 menit',
+        summary: 'Memahami alur berpikir komputasional, variabel, percabangan, dan perulangan.',
+        content: '<p><strong>Algoritma</strong> adalah urutan langkah logis dan terstruktur untuk menyelesaikan suatu masalah secara sistematis.</p><ul><li><strong>Sekuensial:</strong> Instruksi dijalankan berurutan.</li><li><strong>Percabangan (If/Else):</strong> Pengambilan keputusan berdasarkan kondisi.</li><li><strong>Perulangan (Loop):</strong> Mengeksekusi blok kode berulang kali.</li></ul>'
+      },
+      {
+        id: 'MAT-02',
+        title: 'Arsitektur HTTP, REST API & Format JSON',
+        category: 'Pemrograman',
+        duration: '7 menit',
+        summary: 'Cara aplikasi mobile berkomunikasi dengan server menggunakan request GET/POST dan JSON.',
+        content: '<p>Aplikasi modern memisahkan antarmuka (<em>Frontend</em>) dengan penyimpan data (<em>Backend</em>) melalui <strong>REST API</strong>. Gunakan <code>text/plain;charset=utf-8</code> pada POST ke Google Apps Script agar bebas blokir CORS.</p>'
+      },
+      {
+        id: 'MAT-03',
+        title: 'Konsep Dasar Jaringan & Cloud Computing',
+        category: 'Jaringan',
+        duration: '5 menit',
+        summary: 'Mengenal IP Address, DNS, client-server, serta layanan komputasi awan.',
+        content: '<p><strong>Cloud Computing</strong> memungkinkan akses data melalui internet tanpa mengelola server fisik sendiri, seperti penggunaan Google Sheets sebagai database ringan.</p>'
+      },
+      {
+        id: 'MAT-04',
+        title: 'Prinsip Desain Antarmuka Mobile-First',
+        category: 'Desain UI',
+        duration: '6 menit',
+        summary: 'Merancang zona jangkauan ibu jari (thumb zone) dan target sentuh minimal 44px.',
+        content: '<p><strong>Mobile-First</strong> mengutamakan kenyamanan layar sentuh: navigasi di bagian bawah layar dan tinggi tombol minimal <code>44px</code>.</p>'
+      },
+      {
+        id: 'MAT-05',
+        title: 'Pemodelan Tabel Relasional di Google Sheets',
+        category: 'Basis Data',
+        duration: '8 menit',
+        summary: 'Menghubungkan sheet Users dan Logs_Belajar menggunakan kunci unik user_id.',
+        content: '<p>Sheet <strong>Users</strong> menyimpan profil unik per <code>user_id</code> dengan password terenkripsi SHA-256, sedangkan <strong>Logs_Belajar</strong> mencatat seluruh aktivitas siswa.</p>'
+      },
+      {
+        id: 'MAT-06',
+        title: 'Integrasi Web Viewer di Kodular Android',
+        category: 'Pemrograman',
+        duration: '5 menit',
+        summary: 'Mengaktifkan JavaScript dan DOM Storage agar sesi login tetap bertahan.',
+        content: '<p>Komponen <strong>Web Viewer</strong> di Kodular membungkus aplikasi HTML5 menjadi file APK dengan sesi login persisten di <code>localStorage</code>.</p>'
+      }
+    ];
+
+    const QUIZZES = [
+      {
+        id: 'QZ-01',
+        title: 'Algoritma & Web API',
+        category: 'Pemrograman',
+        durationSec: 120,
+        questions: [
+          { q: 'Struktur algoritma yang memilih jalur eksekusi berdasarkan kondisi benar atau salah disebut...', options: ['Sekuensial', 'Percabangan', 'Perulangan', 'Kompilasi'], answer: 1 },
+          { q: 'Header Content-Type agar request POST ke Google Apps Script bebas blokir CORS adalah...', options: ['application/xml', 'multipart/form-data', 'text/plain;charset=utf-8', 'application/octet-stream'], answer: 2 },
+          { q: 'Fungsi enkripsi satu arah untuk mengamankan password pada sheet Users adalah...', options: ['Base64', 'SHA-256', 'ZIP', 'UTF-8'], answer: 1 },
+          { q: 'Metode HTTP yang menerima aksi register, login, dan sync_progress di Code.gs adalah...', options: ['POST', 'DELETE', 'HEAD', 'OPTIONS'], answer: 0 },
+          { q: 'Penyimpanan browser agar sesi login tetap aktif di Kodular Web Viewer adalah...', options: ['sessionCache', 'localStorage', 'clipboardAPI', 'historyState'], answer: 1 }
+        ]
+      },
+      {
+        id: 'QZ-02',
+        title: 'Desain Mobile & Cloud Database',
+        category: 'Desain UI & Cloud',
+        durationSec: 120,
+        questions: [
+          { q: 'Ukuran tinggi minimum area sentuh tombol pada aplikasi mobile adalah...', options: ['18 px', '24 px', '44 px', '12 px'], answer: 2 },
+          { q: 'Letak navigasi utama paling ergonomis untuk satu tangan di smartphone adalah...', options: ['Pojok kiri atas', 'Bagian bawah layar', 'Tengah layar', 'Pojok kanan atas'], answer: 1 },
+          { q: 'Kolom penghubung antara sheet Users dan sheet Logs_Belajar adalah...', options: ['nama', 'badges', 'user_id', 'kelas_jurusan'], answer: 2 },
+          { q: 'Opsi akses wajib saat deploy Web App Apps Script agar bisa diakses dari Kodular adalah...', options: ['Only myself', 'Anyone within organization', 'Anyone', 'Restricted IP'], answer: 2 },
+          { q: 'Layanan Apps Script untuk mencegah benturan penulisan data saat submit bersamaan adalah...', options: ['LockService', 'TimerService', 'MailApp', 'DriveApp'], answer: 0 }
+        ]
+      }
+    ];
+
+    const DEFAULT_TASKS = [
+      { id: 'T1', title: 'Selesaikan 1 modul materi hari ini', time: '08:00' },
+      { id: 'T2', title: 'Tulis minimal 1 catatan pribadi', time: '10:30' },
+      { id: 'T3', title: 'Kerjakan Kuis Algoritma & Web API', time: '14:00' },
+      { id: 'T4', title: 'Periksa riwayat sinkronisasi Cloud', time: '19:00' }
+    ];
+
+    const BADGE_CATALOG = [
+      { name: 'Pelajar Baru', desc: 'Bergabung ke kelas', icon: 'bi-stars' },
+      { name: 'Pembelajar Aktif', desc: 'Raih minimal 50 XP', icon: 'bi-book-half' },
+      { name: 'Penjelajah Materi', desc: 'Raih minimal 150 XP', icon: 'bi-compass-fill' },
+      { name: 'Penantang Kuis', desc: 'Selesaikan 1 kuis', icon: 'bi-lightning-fill' },
+      { name: 'Penulis Catatan', desc: 'Simpan catatan cloud', icon: 'bi-journal-check' },
+      { name: 'Cendekia Muda', desc: 'Raih minimal 300 XP', icon: 'bi-award-fill' }
+    ];
+
+    let state = {
+      user: null, logs: [], syncedAt: null, activeTab: 'beranda', activeCategory: 'Semua',
+      completedMaterials: [], notes: {}, completedTasks: [], selectedMaterialId: null,
+      quiz: { activeQuiz: null, currentIndex: 0, answers: [], timeLeft: 0, timerId: null }
+    };
+    let materialModalInstance = null;
+
+    function showLoading(text) {
+      document.getElementById('loadingText').textContent = text || 'Menghubungkan ke Cloud...';
+      document.getElementById('loadingOverlay').classList.add('show');
+    }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.remove('show'); }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastFloat');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function getLevelInfo(xp) {
+      const level = Math.floor(xp / 100) + 1;
+      const titles = ['Pemula', 'Pelajar Aktif', 'Penjelajah', 'Cendekia', 'Master Kelas'];
+      return { level, xpInLevel: xp % 100, nextThreshold: 100, title: titles[Math.min(level - 1, titles.length - 1)] };
+    }
+
+    function isGasConfigured() {
+      return GAS_WEB_APP_URL && GAS_WEB_APP_URL !== 'URL_WEB_APP_ANDA_DISINI' && GAS_WEB_APP_URL.startsWith('http');
+    }
+
+    async function callGasApi(payload) {
+      if (!isGasConfigured()) return handleLocalSandboxApi(payload);
+      const response = await fetch(GAS_WEB_APP_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = JSON.parse(await response.text());
+      if (data.status !== 'success') throw new Error(data.message || 'Terjadi kesalahan server.');
+      return data;
+    }
+
+    async function handleLocalSandboxApi(payload) {
+      await new Promise((r) => setTimeout(r, 400));
+      const users = JSON.parse(localStorage.getItem(STORAGE_KEYS.SANDBOX_USERS) || '[]');
+      const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.SANDBOX_LOGS) || '[]');
+      const now = new Date().toISOString();
+
+      if (payload.action === 'register') {
+        const email = String(payload.email || '').trim().toLowerCase();
+        if (users.some((u) => u.email === email)) throw new Error('Email sudah terdaftar.');
+        const newUser = {
+          user_id: 'USR-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+          nama: payload.nama.trim(), email, password: payload.password,
+          kelas_jurusan: payload.kelas_jurusan.trim(), total_xp: 0, badges: ['Pelajar Baru']
+        };
+        users.push(newUser);
+        localStorage.setItem(STORAGE_KEYS.SANDBOX_USERS, JSON.stringify(users));
+        const { password, ...safeUser } = newUser;
+        return { status: 'success', user: safeUser, logs: [], synced_at: now };
+      }
+
+      if (payload.action === 'login') {
+        const email = String(payload.email || '').trim().toLowerCase();
+        const found = users.find((u) => u.email === email);
+        if (!found || found.password !== payload.password) throw new Error('Email atau kata sandi salah.');
+        const { password, ...safeUser } = found;
+        return { status: 'success', user: safeUser, logs: logs.filter((l) => l.user_id === found.user_id).reverse(), synced_at: now };
+      }
+
+      if (payload.action === 'sync_progress') {
+        const idx = users.findIndex((u) => u.user_id === payload.user_id);
+        if (idx === -1) throw new Error('User tidak ditemukan.');
+        users[idx].total_xp = (Number(users[idx].total_xp) || 0) + (Number(payload.xp_earned) || 0);
+        const badgeSet = new Set(users[idx].badges || ['Pelajar Baru']);
+        if (users[idx].total_xp >= 50) badgeSet.add('Pembelajar Aktif');
+        if (users[idx].total_xp >= 150) badgeSet.add('Penjelajah Materi');
+        if (users[idx].total_xp >= 300) badgeSet.add('Cendekia Muda');
+        if (payload.tipe_aktivitas === 'Kuis') badgeSet.add('Penantang Kuis');
+        if (payload.tipe_aktivitas === 'Catatan') badgeSet.add('Penulis Catatan');
+        users[idx].badges = Array.from(badgeSet);
+        localStorage.setItem(STORAGE_KEYS.SANDBOX_USERS, JSON.stringify(users));
+
+        logs.push({ timestamp: now, user_id: payload.user_id, tipe_aktivitas: payload.tipe_aktivitas, detail_item: payload.detail_item, skor_atau_catatan: String(payload.skor_atau_catatan || '') });
+        localStorage.setItem(STORAGE_KEYS.SANDBOX_LOGS, JSON.stringify(logs));
+        const { password, ...safeUser } = users[idx];
+        return { status: 'success', user: safeUser, logs: logs.filter((l) => l.user_id === payload.user_id).reverse(), synced_at: now };
+      }
+      throw new Error('Action tidak dikenali.');
+    }
+
+    function saveSession() {
+      if (state.user) localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify({ user: state.user, logs: state.logs, syncedAt: state.syncedAt }));
+      localStorage.setItem(STORAGE_KEYS.COMPLETED, JSON.stringify(state.completedMaterials));
+      localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(state.notes));
+      localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(state.completedTasks));
+    }
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.user = parsed.user || null; state.logs = parsed.logs || []; state.syncedAt = parsed.syncedAt || null;
+        }
+        state.completedMaterials = JSON.parse(localStorage.getItem(STORAGE_KEYS.COMPLETED) || '[]');
+        state.notes = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTES) || '{}');
+        state.completedTasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.TASKS) || '[]');
+      } catch (e) { state.user = null; }
+    }
+
+    function switchAuthTab(mode) {
+      document.getElementById('authErrorBox').classList.add('d-none');
+      document.getElementById('loginForm').classList.toggle('d-none', mode !== 'login');
+      document.getElementById('registerForm').classList.toggle('d-none', mode !== 'register');
+      document.getElementById('tabLoginBtn').classList.toggle('active', mode === 'login');
+      document.getElementById('tabRegisterBtn').classList.toggle('active', mode === 'register');
+    }
+
+    function showAuthError(msg) {
+      const box = document.getElementById('authErrorBox');
+      box.textContent = msg; box.classList.remove('d-none');
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById('authErrorBox').classList.add('d-none');
+      showLoading('Memverifikasi akun...');
+      try {
+        const res = await callGasApi({ action: 'login', email: document.getElementById('loginEmail').value.trim(), password: document.getElementById('loginPassword').value });
+        state.user = res.user; state.logs = res.logs || []; state.syncedAt = res.synced_at;
+        saveSession(); enterMainApp(); showToast('Selamat datang kembali, ' + state.user.nama + '!');
+      } catch (err) { showAuthError(err.message); } finally { hideLoading(); }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      document.getElementById('authErrorBox').classList.add('d-none');
+      showLoading('Mendaftarkan akun ke Cloud...');
+      try {
+        const res = await callGasApi({
+          action: 'register',
+          nama: document.getElementById('regNama').value.trim(),
+          email: document.getElementById('regEmail').value.trim(),
+          kelas_jurusan: document.getElementById('regKelas').value.trim(),
+          password: document.getElementById('regPassword').value
+        });
+        state.user = res.user; state.logs = res.logs || []; state.syncedAt = res.synced_at;
+        saveSession(); enterMainApp(); showToast('Akun berhasil dibuat!');
+      } catch (err) { showAuthError(err.message); } finally { hideLoading(); }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+      state.user = null; state.logs = []; clearInterval(state.quiz.timerId);
+      document.getElementById('mainApp').classList.add('d-none');
+      document.getElementById('authScreen').classList.remove('d-none');
+      showToast('Anda telah keluar dari akun.');
+    }
+
+    function enterMainApp() {
+      document.getElementById('authScreen').classList.add('d-none');
+      document.getElementById('mainApp').classList.remove('d-none');
+      switchTab('beranda'); renderAll();
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      ['beranda', 'materi', 'kuis', 'profil'].forEach((t) => {
+        document.getElementById('view' + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle('d-none', t !== tabName);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.tab === tabName));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function renderAll() {
+      if (!state.user) return;
+      const syncEl = document.getElementById('topSyncStatus');
+      syncEl.innerHTML = isGasConfigured()
+        ? '<i class="bi bi-cloud-check-fill"></i><span>Tersinkronisasi ke Cloud</span>'
+        : '<i class="bi bi-hdd-fill"></i><span>Mode Lokal (URL belum diisi)</span>';
+      syncEl.style.color = isGasConfigured() ? 'var(--emerald-ink)' : 'var(--amber-ink)';
+
+      renderDashboard(); renderMaterials(); renderQuizLobby(); renderProfile();
+    }
+
+    function renderDashboard() {
+      const u = state.user, lvl = getLevelInfo(u.total_xp || 0);
+      document.getElementById('greetKelas').textContent = u.kelas_jurusan;
+      document.getElementById('greetNama').textContent = 'Halo, ' + u.nama;
+      document.getElementById('dashLevelText').textContent = 'Level ' + lvl.level;
+      document.getElementById('dashLevelTitle').textContent = lvl.title;
+      document.getElementById('dashXpLabel').textContent = lvl.xpInLevel + ' / ' + lvl.nextThreshold + ' XP';
+      document.getElementById('dashXpBar').style.width = lvl.xpInLevel + '%';
+      document.getElementById('statTotalXp').textContent = u.total_xp || 0;
+      document.getElementById('statMateriDone').textContent = state.completedMaterials.length + '/' + MATERIALS.length;
+      document.getElementById('statBadgesCount').textContent = (u.badges || []).length;
+
+      document.getElementById('dailyTaskList').innerHTML = DEFAULT_TASKS.map((t) => {
+        const done = state.completedTasks.includes(t.id);
+        return `<div class="task-row ${done ? 'done' : ''}" onclick="toggleDailyTask('${t.id}')"><div class="task-check">${done ? '<i class="bi bi-check-lg" style="font-size:0.85rem;"></i>' : ''}</div><div class="flex-grow-1"><div class="task-title fw-medium" style="font-size:0.9rem;">${t.title}</div></div><div class="text-secondary font-mono-num" style="font-size:0.78rem;">${t.time}</div></div>`;
+      }).join('');
+      document.getElementById('taskCounter').textContent = state.completedTasks.length + '/' + DEFAULT_TASKS.length;
+    }
+
+    function toggleDailyTask(taskId) {
+      state.completedTasks = state.completedTasks.includes(taskId) ? state.completedTasks.filter((id) => id !== taskId) : [...state.completedTasks, taskId];
+      saveSession(); renderDashboard();
+    }
+
+    function renderMaterials() {
+      const categories = ['Semua', ...new Set(MATERIALS.map((m) => m.category))];
+      document.getElementById('categoryFilterBar').innerHTML = categories.map((cat) => `<button type="button" class="filter-btn ${state.activeCategory === cat ? 'active' : ''}" onclick="setCategoryFilter('${cat}')">${cat}</button>`).join('');
+      const filtered = state.activeCategory === 'Semua' ? MATERIALS : MATERIALS.filter((m) => m.category === state.activeCategory);
+      document.getElementById('materialList').innerHTML = filtered.map((mat) => {
+        const isDone = state.completedMaterials.includes(mat.id);
+        const hasNote = Boolean(state.notes[mat.id]);
+        return `<div class="col-12 col-md-6"><div class="card-clean card-interactive p-3 h-100 d-flex flex-column justify-content-between" onclick="openMaterialDetail('${mat.id}')"><div><div class="d-flex justify-content-between align-items-center mb-2"><span class="text-secondary" style="font-size:0.78rem;">${mat.category} · ${mat.duration}</span>${isDone ? '<span class="fw-semibold" style="font-size:0.78rem;color:var(--emerald-ink);"><i class="bi bi-check-circle-fill me-1"></i>Selesai</span>' : '<span class="fw-semibold" style="font-size:0.78rem;color:var(--indigo-primary);">+50 XP</span>'}</div><h3 class="h6 fw-bold mb-1">${mat.title}</h3><p class="text-secondary small mb-2">${mat.summary}</p></div><div class="d-flex justify-content-between align-items-center pt-2 border-top small"><span class="text-secondary">${hasNote ? '<i class="bi bi-sticky-fill me-1"></i>Ada catatan' : 'Ketuk untuk baca'}</span><i class="bi bi-chevron-right text-secondary"></i></div></div></div>`;
+      }).join('');
+    }
+
+    function setCategoryFilter(cat) { state.activeCategory = cat; renderMaterials(); }
+
+    function openMaterialDetail(matId) {
+      const mat = MATERIALS.find((m) => m.id === matId);
+      if (!mat) return;
+      state.selectedMaterialId = matId;
+      document.getElementById('modalMatMeta').textContent = mat.category + ' · ' + mat.duration;
+      document.getElementById('modalMatTitle').textContent = mat.title;
+      document.getElementById('modalMatBody').innerHTML = mat.content;
+      document.getElementById('materialNoteInput').value = state.notes[matId] || '';
+      const btn = document.getElementById('btnCompleteMaterial');
+      const isDone = state.completedMaterials.includes(matId);
+      btn.disabled = isDone;
+      btn.innerHTML = isDone ? '<i class="bi bi-check-circle-fill"></i> Materi Sudah Diselesaikan' : '<i class="bi bi-check-circle-fill"></i> Tandai Selesai (+50 XP)';
+      if (!materialModalInstance) materialModalInstance = new bootstrap.Modal(document.getElementById('materialModal'));
+      materialModalInstance.show();
+    }
+
+    async function completeCurrentMaterial() {
+      const mat = MATERIALS.find((m) => m.id === state.selectedMaterialId);
+      if (!mat || state.completedMaterials.includes(mat.id)) return;
+      showLoading('Menyimpan progres materi ke Cloud...');
+      try {
+        const res = await callGasApi({ action: 'sync_progress', user_id: state.user.user_id, tipe_aktivitas: 'Selesai Materi', detail_item: mat.title, skor_atau_catatan: 'Selesai (+50 XP)', xp_earned: 50 });
+        state.user = res.user; state.logs = res.logs || state.logs; state.syncedAt = res.synced_at;
+        state.completedMaterials.push(mat.id); saveSession(); renderAll();
+        if (materialModalInstance) materialModalInstance.hide();
+        showToast('Hebat! +50 XP tersimpan ke Cloud.');
+      } catch (err) { showToast('Gagal sinkronisasi: ' + err.message); } finally { hideLoading(); }
+    }
+
+    async function saveMaterialNote() {
+      const mat = MATERIALS.find((m) => m.id === state.selectedMaterialId);
+      const noteText = document.getElementById('materialNoteInput').value.trim();
+      if (!mat || !noteText) return showToast('Tulis catatan terlebih dahulu.');
+      showLoading('Mengirim catatan ke Google Sheets...');
+      try {
+        const res = await callGasApi({ action: 'sync_progress', user_id: state.user.user_id, tipe_aktivitas: 'Catatan', detail_item: mat.title, skor_atau_catatan: noteText, xp_earned: 15 });
+        state.user = res.user; state.logs = res.logs || state.logs; state.syncedAt = res.synced_at;
+        state.notes[mat.id] = noteText; saveSession(); renderAll();
+        showToast('Catatan tersimpan di Cloud! (+15 XP)');
+      } catch (err) { showToast('Gagal menyimpan catatan: ' + err.message); } finally { hideLoading(); }
+    }
+
+    function renderQuizLobby() {
+      document.getElementById('quizTopicList').innerHTML = QUIZZES.map((qz) => `<div class="col-12 col-md-6"><div class="card-clean p-3 h-100 d-flex flex-column justify-content-between"><div><div class="text-secondary mb-1" style="font-size:0.78rem;">${qz.category} · ${qz.questions.length} Soal · ${qz.durationSec} detik</div><h3 class="h6 fw-bold mb-2">${qz.title}</h3></div><button type="button" class="btn btn-indigo btn-touch w-100 mt-2" onclick="startQuiz('${qz.id}')"><i class="bi bi-play-fill"></i> Mulai Kuis</button></div></div>`).join('');
+    }
+
+    function startQuiz(quizId) {
+      const qz = QUIZZES.find((q) => q.id === quizId);
+      if (!qz) return;
+      clearInterval(state.quiz.timerId);
+      state.quiz = { activeQuiz: qz, currentIndex: 0, answers: new Array(qz.questions.length).fill(null), timeLeft: qz.durationSec, timerId: null };
+      document.getElementById('quizLobby').classList.add('d-none');
+      document.getElementById('quizResult').classList.add('d-none');
+      document.getElementById('quizActive').classList.remove('d-none');
+      document.getElementById('quizActiveTitle').textContent = qz.title;
+      renderQuizQuestion(); updateQuizTimerText();
+      state.quiz.timerId = setInterval(() => {
+        state.quiz.timeLeft -= 1; updateQuizTimerText();
+        if (state.quiz.timeLeft <= 0) { clearInterval(state.quiz.timerId); finishQuiz(); }
+      }, 1000);
+    }
+
+    function updateQuizTimerText() {
+      const sec = Math.max(0, state.quiz.timeLeft);
+      document.getElementById('quizTimerDisplay').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    }
+
+    function renderQuizQuestion() {
+      const qz = state.quiz.activeQuiz, idx = state.quiz.currentIndex, item = qz.questions[idx], chosen = state.quiz.answers[idx];
+      document.getElementById('quizQuestionCounter').textContent = 'Soal ' + (idx + 1) + ' / ' + qz.questions.length;
+      document.getElementById('quizQuestionText').textContent = item.q;
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('quizOptionsWrap').innerHTML = item.options.map((opt, optIdx) => `<button type="button" class="quiz-option ${chosen === optIdx ? 'selected' : ''}" onclick="selectQuizOption(${optIdx})"><span class="fw-bold font-mono-num">${letters[optIdx]}.</span><span>${opt}</span></button>`).join('');
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.disabled = chosen === null;
+      nextBtn.innerHTML = idx === qz.questions.length - 1 ? 'Selesai &amp; Kirim Skor <i class="bi bi-check-lg"></i>' : 'Lanjut <i class="bi bi-arrow-right"></i>';
+    }
+
+    function selectQuizOption(optIdx) { state.quiz.answers[state.quiz.currentIndex] = optIdx; renderQuizQuestion(); }
+    function nextQuizQuestion() { if (state.quiz.currentIndex < state.quiz.activeQuiz.questions.length - 1) { state.quiz.currentIndex += 1; renderQuizQuestion(); } else finishQuiz(); }
+    function cancelQuiz() { clearInterval(state.quiz.timerId); backToQuizLobby(); }
+
+    async function finishQuiz() {
+      clearInterval(state.quiz.timerId);
+      const qz = state.quiz.activeQuiz;
+      if (!qz) return;
+      let correctCount = 0;
+      qz.questions.forEach((item, idx) => { if (state.quiz.answers[idx] === item.answer) correctCount += 1; });
+      const score = Math.round((correctCount / qz.questions.length) * 100);
+      const xpEarned = correctCount * 20;
+
+      showLoading('Menyimpan skor kuis ke Google Sheets...');
+      try {
+        const res = await callGasApi({ action: 'sync_progress', user_id: state.user.user_id, tipe_aktivitas: 'Kuis', detail_item: qz.title, skor_atau_catatan: 'Skor: ' + score + '/100 (' + correctCount + '/' + qz.questions.length + ' Benar)', xp_earned: xpEarned });
+        state.user = res.user; state.logs = res.logs || state.logs; state.syncedAt = res.synced_at;
+        saveSession(); renderAll();
+      } catch (err) { showToast('Skor gagal terkirim: ' + err.message); } finally { hideLoading(); }
+
+      document.getElementById('quizActive').classList.add('d-none');
+      document.getElementById('quizResult').classList.remove('d-none');
+      document.getElementById('quizResultTopic').textContent = qz.title;
+      document.getElementById('quizResultScore').textContent = score;
+      document.getElementById('quizResultDetail').textContent = correctCount + ' dari ' + qz.questions.length + ' jawaban benar · +' + xpEarned + ' XP';
+    }
+
+    function backToQuizLobby() {
+      document.getElementById('quizActive').classList.add('d-none');
+      document.getElementById('quizResult').classList.add('d-none');
+      document.getElementById('quizLobby').classList.remove('d-none');
+    }
+
+    function renderProfile() {
+      const u = state.user, lvl = getLevelInfo(u.total_xp || 0);
+      document.getElementById('profileAvatar').textContent = (u.nama || 'P').charAt(0).toUpperCase();
+      document.getElementById('profileNama').textContent = u.nama;
+      document.getElementById('profileEmail').textContent = u.email;
+      document.getElementById('profileKelas').textContent = u.kelas_jurusan;
+      document.getElementById('profileId').textContent = u.user_id;
+      document.getElementById('profileXp').textContent = (u.total_xp || 0) + ' XP';
+      document.getElementById('profileLevel').textContent = 'Level ' + lvl.level + ' · ' + lvl.title;
+
+      const userBadges = u.badges || [];
+      document.getElementById('badgesGrid').innerHTML = BADGE_CATALOG.map((b) => {
+        const unlocked = userBadges.includes(b.name);
+        return `<div class="col-6 col-md-4"><div class="p-3 rounded-3 border h-100 ${unlocked ? 'bg-white' : 'bg-light opacity-50'}"><div class="d-flex align-items-center gap-2 mb-1"><i class="bi ${b.icon}" style="color:${unlocked ? 'var(--indigo-primary)' : 'var(--ink-muted)'};"></i><span class="fw-bold" style="font-size:0.84rem;">${b.name}</span></div><div class="text-secondary" style="font-size:0.74rem;">${b.desc}</div></div></div>`;
+      }).join('');
+
+      const logsWrap = document.getElementById('logsHistoryList');
+      if (!state.logs || state.logs.length === 0) {
+        logsWrap.innerHTML = '<div class="text-center text-secondary py-3 small">Belum ada aktivitas belajar tercatat di Google Sheets.</div>';
+        return;
+      }
+      logsWrap.innerHTML = state.logs.slice(0, 15).map((log) => {
+        const dateStr = new Date(log.timestamp).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        return `<div class="py-2 border-bottom"><div class="d-flex justify-content-between align-items-center"><span class="fw-semibold" style="font-size:0.85rem;">${log.detail_item}</span><span class="text-secondary font-mono-num" style="font-size:0.74rem;">${dateStr}</span></div><div class="text-secondary" style="font-size:0.8rem;">${log.tipe_aktivitas} · ${log.skor_atau_catatan}</div></div>`;
+      }).join('');
+    }
+
+    async function refreshCloudProfile() {
+      if (!isGasConfigured()) { renderProfile(); return showToast('Data lokal diperbarui.'); }
+      showLoading('Mengambil data terbaru dari Google Sheets...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL + '?action=get_profile&user_id=' + encodeURIComponent(state.user.user_id));
+        const data = await res.json();
+        if (data.status === 'success') {
+          state.user = data.user; state.logs = data.logs || []; state.syncedAt = new Date().toISOString();
+          saveSession(); renderAll(); showToast('Data profil & riwayat berhasil disegarkan!');
+        } else showToast(data.message || 'Gagal menyegarkan data.');
+      } catch (err) { showToast('Gagal terhubung ke Cloud.'); } finally { hideLoading(); }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (!isGasConfigured()) document.getElementById('apiConfigWarning').classList.remove('d-none');
+      loadSession();
+      if (state.user) enterMainApp();
+      else document.getElementById('authScreen').classList.remove('d-none');
+    });
+  </script>
+</body>
+</html>
